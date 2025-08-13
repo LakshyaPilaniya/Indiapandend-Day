@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Independence Day</title>
+<style>
+  :root{
+    --orange:#FF9933; --white:#ffffff; --green:#138808; --navAccent:#e67e22; --red:#e74c3c;
+    --accentDark:#054187;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;}
+  html,body{width:100%;background: linear-gradient(135deg, rgba(255,153,51,0.12), rgba(255,255,255,0.06), rgba(19,136,8,0.08));}
+  body{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:18px;scroll-behavior:smooth;}
+
+  /* Top-right nav buttons */
+  .top-controls{
+    position:fixed; top:14px; right:14px; display:flex; gap:10px; z-index:12000;
+  }
+  .top-controls button{
+    background:#fff; color:var(--navAccent); border:0; padding:8px 12px; border-radius:999px; font-weight:700;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.12); cursor:pointer; transition:transform .18s, box-shadow .18s, background .18s, color .18s;
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .top-controls button:hover{
+    transform: translateY(-6px);
+    box-shadow: 0 16px 36px rgba(0,0,0,0.18);
+    background: linear-gradient(90deg,var(--orange),#fff,var(--green));
+    color:#fff;
+  }
+
+  /* Main container (cards) */
+  main{max-width:1100px;margin:90px auto 40px;padding:18px;width:calc(100% - 40px);}
+
+  .card{background:linear-gradient(180deg,#fff,#fff);border-radius:14px;padding:18px;margin-bottom:18px;
+    box-shadow: 0 10px 30px rgba(15,20,30,0.06); transform-style:preserve-3d; transition:transform .25s,box-shadow .25s;}
+  .card:hover{transform:translateY(-8px) translateZ(18px); box-shadow:0 20px 44px rgba(15,20,30,0.12);}
+
+  /* Flag Section */
+  #flag-section{position:relative; overflow:hidden;}
+  #flag-section::before{
+    content:""; position:absolute; inset:0; z-index:0;
+    background: linear-gradient(180deg, rgba(255,153,51,0.18) 0%, rgba(255,255,255,0.02) 50%, rgba(19,136,8,0.14) 100%);
+    filter: blur(18px) saturate(1.05);
+    transform:scale(1.03);
+  }
+  .flag-area{position:relative; z-index:2; display:flex; align-items:flex-end; justify-content:center; gap:18px; padding:36px 12px;}
+  .flag{
+    width:420px; height:252px; border-radius:12px; overflow:hidden; background:transparent;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    transform: translateY(0);
+  }
+  .stripe{height:33.333%; width:100%;}
+  .stripe.saffron{background:var(--orange);}
+  .stripe.white{background:var(--white); display:flex; align-items:center; justify-content:center; position:relative;}
+  .stripe.green{background:var(--green);}
+  .chakra-img{width:96px; height:96px; border-radius:50%; background-image:url('https://wallpaperaccess.com/full/4713001.png'); background-size:cover; background-position:center;
+    box-shadow: 0 8px 20px rgba(5,65,135,0.12); animation: spin 8s linear infinite;}
+  @keyframes spin{100%{transform:rotate(360deg)}}
+
+  /* E-Card */
+  #ecard-section{display:flex;flex-direction:column;align-items:center;gap:12px;}
+  #name-input{width:100%;max-width:420px;padding:10px;border-radius:10px;border:2px solid var(--navAccent);font-weight:800;}
+  #ecard-generate{padding:10px 14px;border-radius:999px;border:0;background:var(--navAccent);color:#fff;font-weight:900;cursor:pointer;}
+  #ecard-preview{width:100%;max-width:760px;padding:18px;border-radius:12px;border:2px dashed rgba(19,136,8,0.18);background:linear-gradient(180deg,#fff,#fff8f2);text-align:center;font-weight:900;color:var(--accentDark);}
+
+  /* Story */
+  #story-section .story-box{padding:16px;border-left:6px solid var(--navAccent);border-radius:10px;background:linear-gradient(180deg,#fff,#fffaf6);line-height:1.7;}
+
+  /* About Me */
+  #about-section .about-box{padding:16px;border-radius:12px;background:linear-gradient(180deg,#fff,#f7fff7);box-shadow:0 10px 28px rgba(0,0,0,0.04);}
+  .person-line{font-weight:800;color:var(--accentDark);margin-bottom:6px;}
+
+  /* Game: Dodge the British */
+  #game-section{display:flex;flex-direction:column;align-items:center;gap:12px;}
+  #game-canvas{background:linear-gradient(180deg,#eaf7ff,#fff);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,0.08);}
+  .game-controls{display:flex;gap:10px;align-items:center;}
+  .mobile-btn{padding:10px 14px;border-radius:8px;border:0;background:var(--navAccent);color:#fff;font-weight:900;cursor:pointer;}
+
+  /* responsive */
+  @media(max-width:820px){
+    .flag{width:300px;height:180px;}
+    .chakra-img{width:72px;height:72px;}
+    main{margin:120px 12px 40px;}
+    .top-controls{top:10px; right:10px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- Top-right navigation -->
+<div class="top-controls" role="navigation" aria-label="Navigation">
+  <button onclick="scrollToSection('flag-section')">🎉 Flag</button>
+  <button onclick="scrollToSection('ecard-section')">✉️ E-Card</button>
+  <button onclick="scrollToSection('story-section')">📖 Story</button>
+  <button onclick="scrollToSection('game-section')">🎮 Game</button>
+  <button onclick="scrollToSection('about-section')">ℹ️ About Me</button>
+</div>
+
+<main>
+  <!-- FLAG SECTION -->
+  <section id="flag-section" class="card">
+    <div class="flag-area">
+      <div class="flag" id="flag" aria-label="Indian flag">
+        <div class="stripe saffron"></div>
+        <div class="stripe white"><div class="chakra-img" aria-hidden="true"></div></div>
+        <div class="stripe green"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- E-CARD SECTION -->
+  <section id="ecard-section" class="card">
+    <h2 style="color:var(--navAccent);margin-bottom:8px;">Create Your E-Card</h2>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+      <input id="name-input" type="text" placeholder="Apna naam likho yahan" aria-label="Your name"/>
+      <button id="ecard-generate">Generate E-Card</button>
+      <div id="ecard-preview" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- STORY SECTION -->
+  <section id="story-section" class="card">
+    <h2 style="color:var(--green);margin-bottom:8px;">भारत की आज़ादी की कहानी</h2>
+    <div class="story-box">
+      <p>आजादी की पूरी कहानी: ईस्ट इंडिया कंपनी के आने से लेकर अंग्रेजों के जाने तक क्या-क्या हुआ, हम कैसे गुलाम बने और कैसे मिली आजादी</p>
+      <p>पूरा देश 15 अगस्त 2020 को 74वां स्वतंत्रता दिवस मनाने जा रहा है। आजादी के बाद हमारा देश किस तरह आगे बढ़ा, इन 73 वर्षों की कहानी तो हम और आप अक्सर सुनते हैं। लेकिन, आजादी से पहले की कहानी भी बहुत उलझी हुई है। खासकर जब कांग्रेस-भाजपा एक-दूसरे पर आरोप-प्रत्यारोप लगाते हैं तो समझ नहीं आता कि कौन सही है और कौन गलत? महापुरुषों को प्रतीक के रूप में इस्तेमाल करते हुए यह पार्टियां भी आजादी की कहानी को उलझा देती हैं। इस वजह से इतिहास की सही तस्वीर सामने नहीं आ पाती। युवाओं की जानकारी भी कुछ नामों पर जाकर ठिठक जाती है।</p>
+      <p>हमने ख्यात इतिहासकार पुष्पेश पंत से जाना कि यदि संक्षेप में भारत के स्वतंत्रता संग्राम की कहानी भी सुनाई जाए तो उसमें क्या-क्या होना चाहिए। उन्होंने कई महत्वपूर्ण मुद्दों की ओर ध्यान खींचा। इसी आधार पर हम आजादी की कहानी को चार हिस्सों में बांट रहे हैं। ताकि आप भी संक्षेप में समझ सके कि हमारे पूर्वजों ने किस तरह संघर्ष किया और हमें आज की जिंदगी दी है।</p>
+      <h3>1. ईस्ट इंडिया के आगमन से प्लासी (1600-1757)</h3>
+      <p>आजादी को समझना है तो गुलाम बनने की कहानी भी जरूरी है। जब ईस्ट इंडिया कंपनी को 1600 में ब्रिटिश महारानी से कारोबार की इजाजत मिली थी तब तक भारत में फ्रेंच, पुर्तगाली और डच कब्जा जमा चुके थे। भारत से सूती कपड़े, रेशम, काली मिर्च, लौंग, इलायची और दालचीनी यूरोप जाने लगा था। ईस्ट इंडिया कंपनी का जहाज 1608 में सूरत पहुंचा। वहां पुर्तगालियों को डच ईस्ट इंडिया कंपनी की मदद से रास्ते से हटाया। फिर मुगल शासक जहांगीर से रिश्तों को मजबूती दी। यूरोपीय वस्तुओं के बदले भारतीय शासकों का दिल जीता। धीरे-धीरे कूटनीति के जरिए उनके राजनीतिक मामलों में दखल शुरू किया। ताकत भी बढ़ाते रहे। कंपनी ने मुगल से टैक्स में छूट प्राप्त कर ली थी। अब अफसर भी निजी कारोबार करने लगे थे और वे टैक्स नहीं चुकाते थे। इसका बंगाल के नवाब सिराजुद्दौला ने विरोध किया। कलकत्ता में ब्रिटिश संपत्ति पर कब्जा जमा लिया। अधिकारियों को गिरफ्तार कर लिया। तब कंपनी का एक और गढ़ था मद्रास (आज का चेन्नई) में। वहां से रॉबर्ट क्लाइव नौसेना लेकर आए और 1757 में सिराजुद्दौला से प्लासी का युद्ध लड़ा। सिराजुद्दौला के सेनापति मीर जाफर ने विश्वासघात किया और युद्ध में नवाब की मौत हो गई। 1757 में प्लासी के युद्ध के बाद रॉबर्ट क्लाइव और मीर जाफर। मीर जाफर की गद्दारी की वजह से बंगाल के नवाब सिराजुद्दौला की हार हुई थी और ईस्ट इंडिया कंपनी को भारत में पहली बड़ी जीत मिली थी। इस पेंटिंग को फ्रांसिस हेमैन ने बनाया है। 1757 के युद्ध में जीत को लेकर प्लासी में अंग्रेजों ने एक मेमोरियल बनाया था। कुछ साल पहले वहां सिराजुद्दौला की प्रतिमा स्थापित की गई है। ताकि यह भी नई पीढ़ी जान सके कि अंग्रेजों के खिलाफ आवाज उठाने वाला पहला शख्स सिराजुद्दौला था, जिसे मीर जाफर की गद्दारी की वजह से शहादत मिली।</p>
+      <h3>2. कंपनी बहादुर से पहले की क्रांतियां (1757-1857)</h3>
+      <p>प्लासी की जीत के बाद कंपनी ने बंगाल पर कब्जा जमा लिया। मीर जाफर को नवाब बनाया, लेकिन असल सत्ता कंपनी के हाथ में रही। 1764 में बंगाल, बिहार और ओडिशा के नवाबों की संयुक्त सेना से बक्सर का युद्ध लड़ा और जीत लिया। अब कंपनी की नजर पूरे भारत पर थी। मैसूर के शासक हैदर अली और टीपू सुल्तान ने कंपनी के खिलाफ चार युद्ध लड़े। टीपू की मौत 1799 में हो गई। मराठों के खिलाफ भी तीन युद्ध लड़े गए। 1818 तक मराठा भी हार गए। 1849 में पंजाब पर कब्जा कर लिया। अब कंपनी के पास अपनी सेना थी। इसमें ज्यादातर सैनिक भारतीय थे। कंपनी की ताकत बढ़ती गई और भारतीय शासकों की कमजोर। कंपनी ने राजनीतिक हस्तक्षेप बढ़ाया और भारतीय शासकों को कमजोर किया। 1857 की क्रांति के समय मंगल पांडे। बैरकपुर में विद्रोह करने के बाद उन्हें फांसी दी गई थी। इस पेंटिंग को 1857 में ही स्टैनली बर्कले ने बनाया था। कंपनी की सेना में भारतीय सैनिकों को गोमांस और सुअर की चर्बी से बनी कारतूस दी गई। इसका विरोध हुआ। बैरकपुर में मंगल पांडे ने विद्रोह किया। उन्हें फांसी दी गया। फिर मेरठ से दिल्ली तक विद्रोह फैल गया। बहादुर शाह जफर को नेता बनाया गया। लेकिन, कंपनी ने क्रांति दबा दी।</p>
+      <h3>3. 1857 से कांग्रेस तक (1857-1905)</h3>
+      <p>1857 की क्रांति दबने के बाद कंपनी का शासन खत्म हुआ और ब्रिटिश सरकार ने सीधे भारत पर कब्जा कर लिया। रानी विक्टोरिया को भारत की साम्राज्ञी घोषित किया गया। अब भारतीयों में राष्ट्रवाद की भावना जागी। 1885 में कांग्रेस बनी। शुरुआत में यह ब्रिटिश सरकार से सुधार की मांग करती थी। लेकिन, धीरे-धीरे आजादी की मांग होने लगी। 1905 में बंगाल विभाजन हुआ। इसका विरोध हुआ। स्वदेशी आंदोलन चला। 1907 में कांग्रेस गरम दल और नरम दल में बंट गई। गरम दल के नेता बाल गंगाधर तिलक, लाला लाजपत राय और विपिन चंद्र पाल थे। वे आजादी चाहते थे। नरम दल के नेता गोपाल कृष्ण गोखले थे। वे सुधार चाहते थे। 1915 में गांधीजी भारत आए। 1916 में कांग्रेस के लखनऊ अधिवेशन में गरम और नरम दल फिर एक हुए। 1919 में जलियांवाला बाग हत्याकांड हुआ। गांधीजी ने असहयोग आंदोलन शुरू किया। 1922 में चौरी चौरा कांड के बाद आंदोलन रोक दिया। 1928 में साइमन कमीशन आया। इसका विरोध हुआ। लाला लाजपत राय की मौत हो गई। 1929 में कांग्रेस ने पूर्ण स्वराज की मांग की। 1930 में नमक सत्याग्रह हुआ। 1935 में गवर्नमेंट ऑफ इंडिया एक्ट पास हुआ। 1937 में चुनाव हुए। कांग्रेस ने कई प्रांतों में सरकार बनाई।</p>
+      <h3>4. भारत छोड़ो से आजादी तक (1942-1947)</h3>
+      <p>1942 में भारत छोड़ो आंदोलन हुआ। गांधीजी ने करो या मरो का नारा दिया। नेताओं को गिरफ्तार कर लिया गया।地下 आंदोलन चला। 1945 में द्वितीय विश्व युद्ध खत्म हुआ। ब्रिटेन कमजोर हो गया। 1946 में कैबिनेट मिशन आया। अंतरिम सरकार बनी। मुस्लिम लीग ने डायरेक्ट एक्शन डे मनाया। दंगे हुए। 1947 में माउंटबेटन प्लान आया। भारत और पाकिस्तान बंट गए। 15 अगस्त 1947 को भारत आजाद हुआ।</p>
+      <p>जय हिंद! 🇮🇳</p>
+    </div>
+  </section>
+
+  <!-- GAME SECTION: Dodge the British -->
+  <section id="game-section" class="card">
+    <h2 style="color:var(--navAccent);margin-bottom:8px;">🎮 Dodge the British</h2>
+    <p style="color:#444;margin-bottom:8px;max-width:760px;">Control the player (bottom) with ← and → arrows (or tap left/right sides on mobile). Avoid falling "British" enemies. Collect score. You have 3 lives.</p>
+    <canvas id="game-canvas" width="760" height="420" style="touch-action:none;"></canvas>
+    <div style="display:flex;gap:12px;align-items:center;margin-top:8px;flex-wrap:wrap;">
+      <button id="game-start" class="mobile-btn">Start Game</button>
+      <button id="game-restart" class="mobile-btn">Restart</button>
+      <div id="game-info" style="font-weight:800;color:#222;">Score: <span id="game-score">0</span> &nbsp; Lives: <span id="game-lives">3</span></div>
+    </div>
+    <div style="margin-top:8px;color:#555;font-size:.95rem;">Tip: Press Space to pause/resume. Tap left/right of canvas for mobile movement.</div>
+  </section>
+
+  <!-- ABOUT SECTION -->
+  <section id="about-section" class="card">
+    <h2 style="color:var(--navAccent);margin-bottom:8px;">About Me</h2>
+    <div class="about-box">
+      <div class="person-line">Name: <span style="color:#222;">Lakshya Pilaniya</span></div>
+      <div class="person-line">Class: <span style="color:#222;">9th</span></div>
+      <div class="person-line">School: <span style="color:#222;">Govt. Sr. Sec. School, Udwala</span></div>
+      <div class="person-line">Father: <span style="color:#222;">Madan Lal Pilaniya</span></div>
+      <div class="person-line">Mother: <span style="color:#222;">Kamala</span></div>
+      <div class="person-line">District: <span style="color:#222;">Churu</span></div>
+      <div class="person-line">Age: <span style="color:#222;">14 years</span></div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ------------------------
+   Scroll to section
+   ------------------------ */
+function scrollToSection(id) {
+  document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+}
+
+/* ------------------------
+   E-CARD
+   ------------------------ */
+const ecardBtn = document.getElementById('ecard-generate');
+const nameInput = document.getElementById('name-input');
+const ecardPreview = document.getElementById('ecard-preview');
+
+ecardBtn.addEventListener('click', () => {
+  const name = (nameInput.value || '').trim();
+  if (!name) {
+    alert('Please enter your name to generate E-Card');
+    return;
+  }
+  const safeName = escapeHtml(name);
+  ecardPreview.innerHTML = `
+    <div style="padding:18px;border-radius:12px;background:linear-gradient(90deg,${'var(--orange)'},#fff,${'var(--green)'});font-weight:900;color:${'#054187'}">
+      <div style="font-size:1.6rem;margin-bottom:8px;">Happy Independence Day, ${safeName}! 🇮🇳</div>
+      <div style="font-size:1rem;font-weight:800;color:#08243f;">Let's celebrate freedom, unity and progress. जय हिंद!</div>
+      <div style="font-size:1rem;font-weight:800;color:#08243f;margin-top:10px;">On this day, remember the sacrifices of our freedom fighters like Mahatma Gandhi, Bhagat Singh, and many more who fought for our independence from British rule.</div>
+    </div>`;
+  ecardPreview.animate([{transform:'scale(.98)'},{transform:'scale(1)'}], {duration:240,easing:'cubic-bezier(.2,.9,.2,1)'});
+});
+function escapeHtml(s) {
+  return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+}
+
+/* ------------------------
+   DODGE THE BRITISH GAME
+   ------------------------ */
+const canvas = document.getElementById('game-canvas');
+const ctx = canvas.getContext('2d');
+let cw = canvas.width, ch = canvas.height;
+
+function resizeCanvasForDPR() {
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = 760 * ratio;
+  canvas.height = 420 * ratio;
+  canvas.style.width = '760px';
+  canvas.style.height = '420px';
+  cw = canvas.width;
+  ch = canvas.height;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+}
+resizeCanvasForDPR();
+
+let gameState = {
+  running: false,
+  paused: false,
+  player: { x: 360, y: 360, w: 48, h: 48, speed: 6 },
+  enemies: [],
+  spawnTimer: 0,
+  spawnInterval: 900,
+  lastTime: 0,
+  score: 0,
+  lives: 3,
+  level: 1
+};
+
+function resetGame() {
+  gameState.player.x = 360;
+  gameState.enemies = [];
+  gameState.spawnTimer = 0;
+  gameState.lastTime = performance.now();
+  gameState.score = 0;
+  gameState.lives = 3;
+  gameState.level = 1;
+  document.getElementById('game-score').textContent = gameState.score;
+  document.getElementById('game-lives').textContent = gameState.lives;
+}
+
+function startGame() {
+  resetGame();
+  gameState.running = true;
+  gameState.paused = false;
+  gameState.lastTime = performance.now();
+  requestAnimationFrame(gameLoop);
+}
+
+function restartGame() {
+  resetGame();
+  gameState.running = true;
+  gameState.paused = false;
+  gameState.lastTime = performance.now();
+  requestAnimationFrame(gameLoop);
+}
+
+function spawnEnemy() {
+  const size = 36 + Math.random() * 28;
+  const x = Math.random() * (760 - size);
+  const speed = 1.4 + Math.random() * 1.4 + (gameState.level - 1) * 0.4;
+  gameState.enemies.push({ x, y: -size, w: size, h: size, speed });
+}
+
+function drawPlayer(p) {
+  ctx.fillStyle = '#055a9a';
+  ctx.fillRect(p.x, p.y, p.w, p.h);
+  ctx.fillStyle = 'orange';
+  ctx.fillRect(p.x + 4, p.y - 8, 10, 5);
+  ctx.fillStyle = 'white';
+  ctx.fillRect(p.x + 4, p.y - 3, 10, 5);
+  ctx.fillStyle = 'green';
+  ctx.fillRect(p.x + 4, p.y + 2, 10, 5);
+}
+
+function drawEnemy(e) {
+  ctx.fillStyle = '#b22222';
+  ctx.fillRect(e.x, e.y + e.h * 0.3, e.w, e.h * 0.7);
+  ctx.beginPath();
+  ctx.fillStyle = '#222';
+  ctx.arc(e.x + e.w / 2, e.y + e.h * 0.22, e.w * 0.18, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#111';
+  ctx.fillRect(e.x + e.w * 0.18, e.y + e.h * 0.08, e.w * 0.64, e.h * 0.12);
+}
+
+function collides(a, b) {
+  return !(a.x + a.w < b.x || a.x > b.x + b.w || a.y + a.h < b.y || a.y > b.y + b.h);
+}
+
+let keys = {};
+document.addEventListener('keydown', (e) => {
+  keys[e.key] = true;
+  if (e.key === ' ') gameState.paused = !gameState.paused;
+});
+document.addEventListener('keyup', (e) => {
+  keys[e.key] = false;
+});
+
+canvas.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  const rect = canvas.getBoundingRect();
+  const touch = e.touches[0];
+  const tx = touch.clientX - rect.left;
+  if (tx < rect.width / 2) keys['ArrowLeft'] = true;
+  else keys['ArrowRight'] = true;
+});
+canvas.addEventListener('touchend', (e) => {
+  keys['ArrowLeft'] = keys['ArrowRight'] = false;
+});
+
+function update(dt) {
+  if (!gameState.running || gameState.paused) return;
+  if (keys['ArrowLeft'] || keys['a']) gameState.player.x -= gameState.player.speed;
+  if (keys['ArrowRight'] || keys['d']) gameState.player.x += gameState.player.speed;
+  gameState.player.x = Math.max(0, Math.min(760 - gameState.player.w, gameState.player.x));
+
+  gameState.spawnTimer += dt;
+  if (gameState.spawnTimer > gameState.spawnInterval) {
+    spawnEnemy();
+    gameState.spawnTimer = 0;
+    if (gameState.spawnInterval > 350) gameState.spawnInterval *= 0.97;
+  }
+
+  for (let i = gameState.enemies.length - 1; i >= 0; i--) {
+    const en = gameState.enemies[i];
+    en.y += en.speed * (1 + gameState.level * 0.12) * (dt / 16.67);
+    if (collides({x: gameState.player.x, y: gameState.player.y, w: gameState.player.w, h: gameState.player.h}, {x: en.x, y: en.y, w: en.w, h: en.h})) {
+      gameState.enemies.splice(i, 1);
+      gameState.lives -= 1;
+      document.getElementById('game-lives').textContent = gameState.lives;
+      flashCanvas();
+      if (gameState.lives <= 0) {
+        gameOver();
+        return;
+      }
+    } else if (en.y > 420) {
+      gameState.enemies.splice(i, 1);
+      gameState.score += 1;
+      document.getElementById('game-score').textContent = gameState.score;
+      if (gameState.score % 8 === 0) gameState.level++;
+    }
+  }
+}
+
+function draw() {
+  ctx.clearRect(0, 0, 760, 420);
+  ctx.fillStyle = '#dff3ff';
+  ctx.fillRect(0, 0, 760, 420);
+  ctx.fillStyle = '#e9f2ff';
+  ctx.fillRect(0, 380, 760, 40);
+  drawPlayer(gameState.player);
+  gameState.enemies.forEach(e => drawEnemy(e));
+  ctx.fillStyle = '#333';
+  ctx.font = 'bold 14px Arial';
+  ctx.fillText(`Score: ${gameState.score}`, 12, 20);
+  ctx.fillText(`Lives: ${gameState.lives}`, 12, 40);
+}
+
+let flashAlpha = 0;
+function flashCanvas() {
+  flashAlpha = 0.7;
+  const flash = setInterval(() => {
+    flashAlpha -= 0.08;
+    if (flashAlpha <= 0) {
+      flashAlpha = 0;
+      clearInterval(flash);
+    }
+    ctx.fillStyle = `rgba(255,0,0,${flashAlpha})`;
+    ctx.fillRect(0, 0, 760, 420);
+  }, 30);
+}
+
+function gameOver() {
+  gameState.running = false;
+  ctx.fillStyle = 'rgba(0,0,0,0.6)';
+  ctx.fillRect(0, 0, 760, 420);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 26px Arial';
+  ctx.fillText('GAME OVER', 300, 200);
+  ctx.fillText(`Final Score: ${gameState.score}`, 300, 240);
+}
+
+function gameLoop(now) {
+  if (!gameState.running) return;
+  const dt = now - (gameState.lastTime || now);
+  gameState.lastTime = now;
+  if (!gameState.paused) {
+    update(dt);
+    draw();
+  } else {
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.fillRect(0, 0, 760, 420);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 26px Arial';
+    ctx.fillText('PAUSED', 320, 220);
+  }
+  requestAnimationFrame(gameLoop);
+}
+
+document.getElementById('game-start').addEventListener('click', () => {
+  if (!gameState.running) startGame();
+});
+document.getElementById('game-restart').addEventListener('click', () => {
+  restartGame();
+});
+
+document.getElementById('game-score').textContent = '0';
+document.getElementById('game-lives').textContent = '3';
+
+canvas.addEventListener('mousedown', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  if (mx < rect.width / 2) keys['ArrowLeft'] = true;
+  else keys['ArrowRight'] = true;
+});
+canvas.addEventListener('mouseup', () => {
+  keys['ArrowLeft'] = keys['ArrowRight'] = false;
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && gameState.running) gameState.paused = true;
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === '1') scrollToSection('flag-section');
+  if (e.key === '2') scrollToSection('ecard-section');
+  if (e.key === '3') scrollToSection('story-section');
+  if (e.key === '4') scrollToSection('game-section');
+  if (e.key === '5') scrollToSection('about-section');
+});
+</script>
+</body>
+</html>
